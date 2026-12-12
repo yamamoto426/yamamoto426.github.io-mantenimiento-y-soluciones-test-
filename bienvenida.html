@@ -74,8 +74,8 @@
       width: 132px;
       height: 82px;
       border-radius: 14px;
-      object-fit: cover;          /* recorta el margen blanco del logo */
-      object-position: 50% 65%;   /* centra el dibujo y el nombre */
+      object-fit: contain;        /* el logo se ve completo, sin cortes */
+      padding: 4px;
       background: #ffffff;
       border: 1px solid var(--border);
       flex-shrink: 0;
@@ -588,13 +588,22 @@
       outline: 3px solid var(--orange);
       outline-offset: 2px;
     }
+
+    .reg-logo { display:block; width:min(250px,72%); height:auto; margin:0 auto 14px; }
+    .consent { display:grid; gap:9px; margin:6px 0 2px; padding:12px; border:1px solid var(--border); border-radius:12px; background:#f8fafd; }
+    .reg-form .consent label { display:flex; gap:10px; align-items:flex-start; font-weight:500; font-size:.82rem; line-height:1.45; color:#334155; }
+    .consent input[type=checkbox] { width:20px; height:20px; padding:0; margin:1px 0 0; flex:none; accent-color:#1f7a4d; }
+    .consent a { color:#1d5fb8; font-weight:700; }
+    .legal-foot { text-align:center; font-size:.8rem; color:#64748b; padding:0 0 28px; }
+    .legal-foot a { color:#1d5fb8; font-weight:700; text-decoration:none; }
   </style>
+  <link rel="stylesheet" href="./css/marca.css">
 </head>
 <body>
   <div class="wrapper">
     <header class="topbar">
       <a href="#" class="brand">
-        <img src="./logo-mantenimiento.png" alt="Logo Mantenimiento y Soluciones">
+        <img src="./logo-recortado.png" alt="Logo Mantenimiento y Soluciones">
         <div class="brand-text">
           <strong>Mantenimiento</strong>
           <span>Y SOLUCIONES</span>
@@ -729,6 +738,7 @@
 
       <section id="vistaSolicitud" class="oculto">
         <div class="reg-card">
+          <img class="reg-logo" src="./logo-recortado.png" alt="Mantenimiento y Soluciones">
           <span class="hero-pill" style="margin-bottom:10px;">Un solo paso</span>
           <h1>Pida su servicio</h1>
           <p>Complete estos datos y envíe. Su registro se hace automáticamente, sin pasos extra.</p>
@@ -758,6 +768,10 @@
                 <input id="sClave" type="password" autocomplete="new-password" minlength="6" maxlength="128">
               </label>
             </div>
+            <div class="consent">
+              <label><input type="checkbox" id="sAcepto"> <span>He leído y acepto la <a href="./legal.html#privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos Personales</a> y autorizo el tratamiento de mis datos conforme a la Ley 1581 de 2012.</span></label>
+              <label><input type="checkbox" id="sTerminos"> <span>Acepto los <a href="./legal.html#terminos" target="_blank" rel="noopener">Términos y Condiciones</a> y declaro ser mayor de 18 años.</span></label>
+            </div>
             <button class="btn-save" id="btnSEnviar" type="submit">Enviar solicitud con Google</button>
             <p class="msg" id="sMsg" role="alert"></p>
           </form>
@@ -768,6 +782,7 @@
 
       <section id="vistaRegistro" class="oculto">
         <div class="reg-card">
+          <img class="reg-logo" src="./logo-recortado.png" alt="Mantenimiento y Soluciones">
           <span class="hero-pill" style="margin-bottom:10px;">Último paso</span>
           <h1>Complete sus datos</h1>
           <p>Registre sus datos completos y active su ubicación para asignar técnicos cerca de su dirección.</p>
@@ -791,6 +806,10 @@
             <label>Red social <small>(opcional: Instagram, Facebook, etc.)</small>
               <input id="red" name="red" placeholder="@usuario o enlace">
             </label>
+            <div class="consent">
+              <label><input type="checkbox" id="rAcepto"> <span>He leído y acepto la <a href="./legal.html#privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos Personales</a> y autorizo el tratamiento de mis datos conforme a la Ley 1581 de 2012.</span></label>
+              <label><input type="checkbox" id="rTerminos"> <span>Acepto los <a href="./legal.html#terminos" target="_blank" rel="noopener">Términos y Condiciones</a> y declaro ser mayor de 18 años.</span></label>
+            </div>
             <button class="btn-save" id="btnGuardar" type="submit">Guardar y continuar</button>
             <p class="msg" id="msgForm" role="alert"></p>
           </form>
@@ -800,6 +819,7 @@
         </div>
       </section>
     </main>
+    <p class="legal-foot"><a href="./legal.html#privacidad">Política de datos</a> · <a href="./legal.html#terminos">Términos y condiciones</a></p>
   </div>
 
   <script type="module">
@@ -821,7 +841,7 @@
 
     const { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = FA;
     const app = initializeApp(firebaseConfig);
-    try { await (await import("./appcheck.js")).activarAppCheck(app); } catch (e) { /* App Check opcional */ }
+    try { await (await import("./js/appcheck.js")).activarAppCheck(app); } catch (e) { /* App Check opcional */ }
     const auth = FA.getAuth(app);
     const db = getFirestore(app);
     const $ = id => document.getElementById(id);
@@ -1053,9 +1073,11 @@
         return;
       }
 
+      if (!$("rAcepto").checked || !$("rTerminos").checked) { $("msgForm").textContent = MSG_ACEPTAR; return; }
       $("btnGuardar").disabled = true;
       try {
         await setDoc(doc(db, "usuarios", usuario.uid), {
+          consentimiento: consentimientoLegal(),
           ...datos,
           email: datos.correo,
           lat: coordsRegistro.lat,
@@ -1075,6 +1097,9 @@
 
     /* ===== Pedir un servicio y registrarse en un solo paso ===== */
     const SERVICIOS = ["Plomería", "Electricidad", "Aires acondicionados", "Instalaciones", "Carpintería", "Lavado de muebles", "Tapicería", "Jardinería"];
+    const VERSION_LEGAL = "2026-12";
+    const consentimientoLegal = () => ({ politicaDatos: true, terminos: true, mayorEdad: true, version: VERSION_LEGAL, aceptadoEn: serverTimestamp() });
+    const MSG_ACEPTAR = "Para continuar, acepte la Política de Tratamiento de Datos y los Términos y Condiciones.";
     const CLAVE_BORRADOR = "ms_borrador_solicitud";
     const VIDA_BORRADOR_MS = 15 * 60 * 1000; // el borrador caduca a los 15 minutos
     let coordsSolicitud = null; // GPS tomado en este formulario
@@ -1123,7 +1148,8 @@
         nombre: $("sNombre").value.trim(), telefono: $("sTelefono").value.trim(),
         direccion: $("sDireccion").value.trim(),
         lat: coordsSolicitud ? coordsSolicitud.lat : null, lng: coordsSolicitud ? coordsSolicitud.lng : null,
-        gps: !!coordsSolicitud
+        gps: !!coordsSolicitud,
+        acepto: $("sAcepto").checked && $("sTerminos").checked
       };
     }
     function validarSolicitud(b) {
@@ -1132,12 +1158,14 @@
       if (b.nombre.length < 3) return "Escriba su nombre completo.";
       if (b.telefono.replace(/\D/g, "").length < 7) return "Escriba un teléfono válido para que el técnico lo contacte.";
       if (b.direccion.length < 5) return "Escriba la dirección del servicio (calle, barrio y ciudad).";
+      if (!b.acepto) return MSG_ACEPTAR;
       return "";
     }
     function llenarFormSolicitud(b) {
       $("sTipo").value = b.tipo || ""; $("sDesc").value = b.descripcion || "";
       $("sNombre").value = b.nombre || ""; $("sTelefono").value = b.telefono || "";
       $("sDireccion").value = b.direccion || "";
+      $("sAcepto").checked = $("sTerminos").checked = !!b.acepto;
       coordsSolicitud = (typeof b.lat === "number" && typeof b.lng === "number" && b.gps) ? { lat: b.lat, lng: b.lng } : null;
     }
     function abrirSolicitud(servicio) {
@@ -1218,7 +1246,8 @@
             direccion: b.direccion, red: (d && d.red) || "",
             lat, lng,
             ...(b.gps ? { ubicacionVerificadaEn: serverTimestamp() } : {}),
-            rol: "cliente", uid: user.uid, creado: serverTimestamp()
+            rol: "cliente", uid: user.uid, creado: serverTimestamp(),
+            consentimiento: consentimientoLegal()
           }, { merge: true });
         }
         const refSolicitud = doc(collection(db, "solicitudes"));

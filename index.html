@@ -27,11 +27,12 @@
     .msg { min-height: 1.2em; margin: 0 0 8px; color: #b42318; font-size: .85rem; text-align: center; font-weight: 600; }
     a { display: block; text-align: center; margin-top: 14px; color: #2875c7; font-size: .88rem; font-weight: 600; }
   </style>
+  <link rel="stylesheet" href="./css/marca.css">
 </head>
 <body>
   <main class="card">
     <div class="head">
-      <img src="./logo-mantenimiento.png" alt="Logo Mantenimiento y Soluciones">
+      <img src="./logo-recortado.png" alt="Logo Mantenimiento y Soluciones" style="width:min(250px,80%);height:auto;max-height:none;object-fit:contain;border-radius:0;border:0;padding:0">
       <h1>Mantenimiento y Soluciones</h1>
       <p class="sub">Acceso con correo y contraseña</p>
     </div>
@@ -44,6 +45,10 @@
       <input id="red" placeholder="Red social (opcional: Instagram, Facebook)">
       <button id="btnGeo" class="btn-geo" type="button">📍 Activar ubicación para registrar dirección</button>
       <p id="geoMsg" class="geo-msg">Ubicación sin activar.</p>
+      <div class="consent" style="display:grid;gap:9px;margin:4px 0 12px;padding:12px;border:1px solid #d9e2f0;border-radius:12px;background:#f8fafd;font-size:.82rem;line-height:1.45;color:#334155;text-align:left">
+        <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="acepto" style="width:20px;height:20px;margin:1px 0 0;flex:none;padding:0;accent-color:#1f7a4d"> <span>He leído y acepto la <a href="./legal.html#privacidad" target="_blank" rel="noopener" style="display:inline;margin:0">Política de Tratamiento de Datos Personales</a> y autorizo el tratamiento de mis datos conforme a la Ley 1581 de 2012.</span></label>
+        <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="terminos" style="width:20px;height:20px;margin:1px 0 0;flex:none;padding:0;accent-color:#1f7a4d"> <span>Acepto los <a href="./legal.html#terminos" target="_blank" rel="noopener" style="display:inline;margin:0">Términos y Condiciones</a> y declaro ser mayor de 18 años.</span></label>
+      </div>
     </div>
 
     <input id="email" type="email" placeholder="Correo electrónico" autocomplete="username">
@@ -51,6 +56,7 @@
     <button id="enviar" class="main-btn" type="button">Iniciar sesión</button>
     <button id="alternar" class="link" type="button">¿No tienes cuenta? Regístrate como cliente</button>
     <a href="./bienvenida.html">← Volver a la bienvenida</a>
+    <a href="./legal.html#privacidad" style="font-size:.78rem;color:#64748b;margin-top:8px">Política de datos · Términos y condiciones</a>
   </main>
 
   <script type="module">
@@ -66,7 +72,7 @@
       messagingSenderId: "93047669926",
       appId: "1:93047669926:web:05b324b77904baa88e6067"
     });
-    try { await (await import("./appcheck.js")).activarAppCheck(app); } catch (e) { /* App Check opcional */ }
+    try { await (await import("./js/appcheck.js")).activarAppCheck(app); } catch (e) { /* App Check opcional */ }
     const auth = getAuth(app);
     const db = getFirestore(app);
     const $ = id => document.getElementById(id);
@@ -140,6 +146,10 @@
             $("msg").textContent = "Active la ubicación para registrar la dirección del servicio.";
             return;
           }
+          if (!$("acepto").checked || !$("terminos").checked) {
+            $("msg").textContent = "Para continuar, acepte la Política de Tratamiento de Datos y los Términos y Condiciones.";
+            return;
+          }
           registrando = true;
           // Si la cuenta ya se creó pero el perfil no alcanzó a guardarse, se reintenta solo el guardado
           const cred = auth.currentUser
@@ -157,6 +167,7 @@
             ubicacionVerificadaEn: serverTimestamp(),
             rol: "cliente",
             uid: cred.user.uid,
+            consentimiento: { politicaDatos: true, terminos: true, mayorEdad: true, version: "2026-12", aceptadoEn: serverTimestamp() },
             creado: serverTimestamp()
           });
           location.replace("./app-shell.html");

@@ -41,6 +41,7 @@
     #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #0F2544; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 0.9rem; opacity: 0; pointer-events: none; transition: opacity 0.2s; max-width: 90%; text-align: center; z-index: 10; }
     #toast.visible { opacity: 1; }
   </style>
+  <link rel="stylesheet" href="./css/marca.css">
 </head>
 <body>
 
@@ -52,7 +53,7 @@
         <button id="btn-logout" class="action hidden" style="background:#64748b; padding:6px 12px; font-size:0.85rem;">Salir</button>
       </div>
     </div>
-    <h1 style="font-size:1.35rem; margin:10px 0 4px;">Mantenimiento y Soluciones</h1>
+    <img class="marca-logo" src="./logo-recortado.png" alt="Mantenimiento y Soluciones"><h1 class="sr-only">Mantenimiento y Soluciones</h1>
 
     <!-- Login Admin -->
     <div id="admin-login" style="margin-top:16px;">
@@ -70,6 +71,7 @@
         <button id="tab-cli" class="tab-btn" role="tab">Clientes</button>
         <button id="tab-tec" class="tab-btn" role="tab">Técnicos</button>
         <button id="tab-reg" class="tab-btn" role="tab">Registro</button>
+        <button id="tab-3d" class="tab-btn" role="tab">Vista 3D</button>
       </div>
 
       <!-- Solicitudes -->
@@ -87,6 +89,11 @@
       <!-- Técnicos -->
       <div id="sec-tecnicos" class="hidden">
         <div id="tecnicos-list">Cargando técnicos...</div>
+      </div>
+
+      <!-- Vista 3D -->
+      <div id="sec-3d" class="hidden">
+        <iframe id="frame3d" class="vista3d" title="Vista 3D de servicios" data-src="./dashboard3d.html?embed=1"></iframe>
       </div>
 
       <!-- Registro de actividad -->
@@ -119,7 +126,7 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    try { await (await import("./appcheck.js")).activarAppCheck(app); } catch (e) { /* App Check opcional */ }
+    try { await (await import("./js/appcheck.js")).activarAppCheck(app); } catch (e) { /* App Check opcional */ }
     const auth = getAuth(app);
     const db = getFirestore(app);
 
@@ -163,14 +170,14 @@
     const falla = (e) => alert("No se pudo guardar: " + (e.code || e.message));
 
     /* ---------- Pestañas ---------- */
-    const TABS = { sol: "sec-solicitudes", cli: "sec-clientes", tec: "sec-tecnicos", reg: "sec-registro" };
+    const TABS = { sol: "sec-solicitudes", cli: "sec-clientes", tec: "sec-tecnicos", reg: "sec-registro", "3d": "sec-3d" };
     function verTab(k) {
       Object.keys(TABS).forEach(t => {
         $("tab-" + t).classList.toggle("active", t === k);
         $(TABS[t]).classList.toggle("hidden", t !== k);
       });
     }
-    Object.keys(TABS).forEach(t => { $("tab-" + t).onclick = () => verTab(t); });
+    Object.keys(TABS).forEach(t => { $("tab-" + t).onclick = () => { verTab(t); if (t === "3d" && !$("frame3d").getAttribute("src")) $("frame3d").src = $("frame3d").dataset.src; }; });
 
     /* ---------- Acceso ---------- */
     $("btn-login").onclick = async () => {

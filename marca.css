@@ -1,0 +1,6 @@
+/* Diseño compartido · Mantenimiento y Soluciones */
+:root{--ms-navy:#0F2544;--ms-green:#1f7a4d;--ms-bg:#f4f7fc;--ms-line:#d9e2f0;--ms-radius:14px}
+.marca-logo{display:block;width:min(230px,70%);height:auto;margin:6px auto 10px;object-fit:contain}
+.brand-logo{object-fit:contain!important;object-position:center!important;width:auto!important;height:46px!important;max-width:100%;background:#fff;border-radius:12px;padding:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.vista3d{width:100%;height:calc(100vh - 230px);min-height:480px;border:1px solid var(--ms-line);border-radius:var(--ms-radius);background:#fff}

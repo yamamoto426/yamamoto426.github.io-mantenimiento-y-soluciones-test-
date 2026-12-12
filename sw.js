@@ -1,18 +1,22 @@
-const CACHE_NAME = "mantenimiento-soluciones-v9";
+const CACHE_NAME = "mantenimiento-soluciones-v12";
 const ASSETS = [
   "./",
   "./bienvenida.html",
   "./index.html",
   "./app-shell.html",
   "./app-shell.css",
-  "./app-shell.js",
-  "./orden-servicio.js",
-  "./orden-servicio.css",
-  "./appcheck.js",
+  "./js/app-shell.js",
+  "./js/orden-servicio.js",
+  "./css/orden-servicio.css"
+  ,"./css/marca.css",
+  "./js/appcheck.js",
   "./contratistas.html",
   "./admin.html",
   "./manifest.json",
+  "./legal.html",
+  "./dashboard3d.html",
   "./logo-mantenimiento.png",
+  "./logo-recortado.png",
   "./icon-192.png",
   "./icon-512.png",
   "./icon-512-maskable.png"

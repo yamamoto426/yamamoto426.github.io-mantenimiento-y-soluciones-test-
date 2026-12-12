@@ -25,6 +25,16 @@ Funciona sin servidor propio: el sitio se publica en **GitHub Pages** y los dato
 - Panel con solicitudes, clientes, técnicos y registro de actividad.
 - Asigna técnicos, cambia estados, edita o elimina solicitudes, edita datos de clientes y técnicos, y convierte usuarios en técnicos (y viceversa).
 
+## Estructura de carpetas
+
+```
+/                páginas (.html), manifest.json, sw.js, íconos y logos (la PWA los necesita en la raíz)
+/css             marca.css (diseño compartido), orden-servicio.css  (app-shell.css sigue en la raíz)
+/js              app-shell.js, orden-servicio.js, appcheck.js
+```
+
+`dashboard3d.html` es la vista 3D; el panel admin la muestra en la pestaña «Vista 3D». `legal.html` contiene la política de datos (Ley 1581 de 2012) y los términos.
+
 ## Archivos
 
 | Archivo | Para qué sirve |

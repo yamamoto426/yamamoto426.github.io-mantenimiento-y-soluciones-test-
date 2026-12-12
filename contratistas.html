@@ -22,6 +22,7 @@
     .hidden { display: none; }
     .msg { color: #dc2626; font-size: 0.85rem; margin-bottom: 10px; text-align: center; }
   </style>
+  <link rel="stylesheet" href="./css/marca.css">
 </head>
 <body>
 
@@ -30,7 +31,7 @@
       <span class="badge">Área de Contratistas</span>
       <button id="btn-logout" class="hidden" style="background:#64748b; padding:6px 12px; font-size:0.8rem;">Salir</button>
     </div>
-    <h1 style="font-size: 1.35rem; margin: 12px 0;">Mantenimiento y Soluciones</h1>
+    <img class="marca-logo" src="./logo-recortado.png" alt="Mantenimiento y Soluciones"><h1 class="sr-only">Mantenimiento y Soluciones</h1>
 
     <div id="login-box">
       <p style="color:#475569; font-size:0.9rem;">Ingresa con tu cuenta autorizada de contratista:</p>
@@ -62,7 +63,7 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    try { await (await import("./appcheck.js")).activarAppCheck(app); } catch (e) { /* App Check opcional */ }
+    try { await (await import("./js/appcheck.js")).activarAppCheck(app); } catch (e) { /* App Check opcional */ }
     const auth = getAuth(app);
     const db = getFirestore(app);
 
